@@ -24,13 +24,13 @@ function simulation(mode , seq, params){
     
     let ev = null;
     if (!hit) {
-      if (mode === "FA") { // Fully Associative: find an empty slot or evict the least recently used block
-        s = slots.findIndex(x => x.b === null);                         
-        if (s < 0) { 
+      if (mode === "FA") { 
+        s = slots.findIndex(x => x.b === null); // use the first empty slot if there is one                        
+        if (s < 0) { // cache is full: evict the MOST recently used
             s = 0; 
             for (let k = 1; k < params.n; k++) 
                 if (slots[k].t > slots[s].t) 
-                    s = k; 
+                    s = k; // higher t = used more recently
                 }  
       }
       ev = slots[s].b; slots[s].b = b;
