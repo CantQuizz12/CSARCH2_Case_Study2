@@ -247,7 +247,7 @@ function render() {
   playButton.disabled = viewMode === "final" || trace.length === 0;
   playButton.innerHTML = isPlaying ? '<span aria-hidden="true">Ⅱ</span> Pause' : '<span aria-hidden="true">▶</span> Play';
   restartButton.disabled = trace.length === 0;
-  setStatus(isPlaying ? "running" : "ready", isPlaying ? `Running · step ${currentStep} of ${trace.length}` : "Simulation Complete");
+  setStatus(isPlaying ? "running" : "ready", isPlaying ? `Running · step ${currentStep} of ${trace.length}` : "Finished Simulation");
   renderStatistics(selectedResults());
   renderCache(selectedResults());
   updateSelectedTraceRow();
