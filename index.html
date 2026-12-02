@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Interactive cache simulator comparing Direct Mapped and Fully Associative MRU caches."
+    />
+    <meta name="theme-color" content="#0b1220" />
+    <title>Cache Memory Simulator</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/src/app.mjs"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <main>
+        <section class="page-heading" aria-labelledby="page-title">
+          <div>
+            <h1 id="page-title">Cache memory simulator</h1>
+            <p class="page-subtitle">Direct Mapped vs. Fully Associative (MRU)</p>
+          </div>
+          <div class="memory-chip" aria-label="Main memory contains 1024 blocks">
+            <span class="chip-icon" aria-hidden="true">▦</span>
+            <span><strong>1,024</strong><small>main memory blocks (fixed)</small></span>
+          </div>
+        </section>
+
+        <section class="panel configuration-panel" aria-labelledby="config-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="config-title">Configuration</h2>
+            </div>
+            <div class="config-heading-meta">
+              <span class="section-note">Configure, then run a simulation</span>
+              <span id="simulation-status" class="status-pill">
+                <span class="status-dot"></span>
+                <span id="status-text">Configure a run</span>
+              </span>
+            </div>
+          </div>
+          <form id="simulation-form" novalidate>
+            <div class="config-grid">
+              <label class="field">
+                <span class="field-label">Cache organization</span>
+                <select id="organization">
+                  <option value="comparison">Compare both</option>
+                  <option value="directMapped">Direct Mapped</option>
+                  <option value="fullyAssociativeMRU">Fully Associative · MRU</option>
+                </select>
+                <span class="field-hint">Supports both organizations.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Cache blocks</span>
+                <input id="cache-blocks" type="number" value="16" min="4" step="1" inputmode="numeric" required />
+                <span class="field-hint">Power of 2; minimum 4 blocks.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Block size <span class="field-unit">words</span></span>
+                <input id="block-size" type="number" value="4" min="2" step="1" inputmode="numeric" required />
+                <span class="field-hint">Power of 2; minimum 2 words.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Read policy</span>
+                <select id="read-policy">
+                  <option value="load-through">Load-through</option>
+                  <option value="non-load-through">Non-load-through</option>
+                </select>
+                <span class="field-hint">Controls the cost charged on a miss.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Test sequence</span>
+                <select id="workload">
+                  <option value="seq">Sequential</option>
+                  <option value="mid">Mid-repeat</option>
+                  <option value="random">Random · 64 accesses</option>
+                </select>
+                <span class="field-hint">Both caches receive the same sequence.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Cache latency <span class="field-unit">ns</span></span>
+                <input id="cache-latency" type="number" value="1" min="0" step="any" required />
+                <span class="field-hint">Nonnegative access time.</span>
+              </label>
+              <label class="field">
+                <span class="field-label">Memory latency <span class="field-unit">ns</span></span>
+                <input id="memory-latency" type="number" value="10" min="0" step="any" required />
+                <span class="field-hint">Nonnegative access time.</span>
+              </label>
+            </div>
+            <div class="form-footer">
+              <p id="validation-message" class="validation-message" role="alert" aria-live="polite"></p>
+              <div class="form-actions">
+                <button id="reset-button" class="button button-secondary" type="button">Reset</button>
+                <button class="button button-primary" type="submit">
+                  <span aria-hidden="true">▶</span> Run simulation
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <div class="section-heading results-heading">
+            <div>
+              <p class="eyebrow">LIVE RESULTS</p>
+              <h2 id="results-title">Simulation overview</h2>
+            </div>
+            <div class="mode-switch" role="group" aria-label="Visualization mode">
+              <button type="button" class="mode-button is-active" data-mode="trace" aria-pressed="true">Step-by-step</button>
+              <button type="button" class="mode-button" data-mode="final" aria-pressed="false">Final snapshot</button>
+            </div>
+          </div>
+
+          <div id="run-summary" class="run-summary empty-summary">
+            <span class="summary-icon" aria-hidden="true">i</span>
+            <span>Choose your parameters and run a simulation to inspect cache behavior.</span>
+          </div>
+
+          <div class="playback-bar">
+            <div class="playback-controls" role="group" aria-label="Trace playback controls">
+              <button id="previous-button" class="icon-button" type="button" aria-label="Previous step" title="Previous step" disabled>‹</button>
+              <button id="play-button" class="button button-play" type="button" disabled><span aria-hidden="true">▶</span> Play</button>
+              <button id="next-button" class="icon-button" type="button" aria-label="Next step" title="Next step" disabled>›</button>
+              <button id="restart-button" class="text-button" type="button" disabled>Restart</button>
+            </div>
+            <div class="playback-meta">
+              <div class="speed-control">
+                <label for="playback-speed">Speed</label>
+                <input id="playback-speed" class="speed-slider" type="range" min="1" max="20" step="1" value="2" aria-label="Playback speed" />
+                <output id="playback-speed-value" class="speed-value" for="playback-speed">2×</output>
+              </div>
+              <span id="step-counter" class="step-counter">Step — / —</span>
+            </div>
+          </div>
+
+          <div id="statistics" class="statistics-area">
+            <div class="empty-state compact-empty">Statistics will appear here after a simulation.</div>
+          </div>
+
+          <div class="visualization-heading">
+            <div>
+              <h3>Cache state</h3>
+              <p id="cache-caption">Cache slots update as the trace advances.</p>
+            </div>
+            <div class="legend" aria-label="Cache state legend">
+              <span><i class="legend-swatch hit-swatch"></i>Hit</span>
+              <span><i class="legend-swatch miss-swatch"></i>Miss</span>
+              <span><i class="legend-swatch empty-swatch"></i>Empty</span>
+            </div>
+          </div>
+          <div id="cache-visualization" class="cache-visualization">
+            <div class="empty-state">Run a simulation to see cache slots and their contents.</div>
+          </div>
+
+          <div class="trace-heading">
+            <div>
+              <h3>Access trace</h3>
+              <p>Every access is logged. Select a row to inspect that step.</p>
+            </div>
+            <span id="trace-count" class="trace-count">0 accesses</span>
+          </div>
+          <div id="trace-container" class="trace-container">
+            <div class="empty-state trace-empty">The access log will appear here after a simulation.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
