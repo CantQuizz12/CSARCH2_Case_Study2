@@ -247,7 +247,7 @@ function render() {
   playButton.disabled = viewMode === "final" || trace.length === 0;
   playButton.innerHTML = isPlaying ? '<span aria-hidden="true">Ⅱ</span> Pause' : '<span aria-hidden="true">▶</span> Play';
   restartButton.disabled = trace.length === 0;
-  setStatus(isPlaying ? "running" : "ready", isPlaying ? `Running · step ${currentStep} of ${trace.length}` : "Finished Simulation");
+  setStatus(isPlaying ? "running" : "ready", isPlaying ? `Running · step ${currentStep} of ${trace.length}` : "Simulation complete");
   renderStatistics(selectedResults());
   renderCache(selectedResults());
   updateSelectedTraceRow();
@@ -380,7 +380,7 @@ document.querySelector("#reset-button").addEventListener("click", () => {
     button.setAttribute("aria-pressed", String(active));
   });
   setValidation("");
-  setStatus("", "Configure a run");
+  setStatus("", "Configure a simulation");
   runSummary.classList.add("empty-summary");
   runSummary.innerHTML = '<span class="summary-icon" aria-hidden="true">i</span><span>Choose your parameters and run a simulation to inspect cache behavior.</span>';
   stepCounter.textContent = "Step — / —";
