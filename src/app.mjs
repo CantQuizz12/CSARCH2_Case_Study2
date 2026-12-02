@@ -459,4 +459,4 @@ organizationInput.addEventListener("change", () => {
   }
 });
 
-setStatus("", "Configure a run");
+setStatus("", "Configure a simulation");
