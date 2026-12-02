@@ -37,4 +37,4 @@ function runDM(seq, total_blocks) {
   }));
 }
 
-if (typeof module !== "undefined") module.exports = { DirectMappedCache, runDM };
+export { DirectMappedCache, runDM };

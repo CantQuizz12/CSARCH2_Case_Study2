@@ -1,6 +1,6 @@
-// Run with: node dm.test.js
-const assert = require("assert");
-const { DirectMappedCache, runDM } = require("./DirectMapp.js");
+// Run with: node --test src/engine/dm.test.mjs
+import assert from "node:assert/strict";
+import { DirectMappedCache, runDM } from "./DirectMapp.mjs";
 
 // Mapping and tag
 const c = new DirectMappedCache(4);
