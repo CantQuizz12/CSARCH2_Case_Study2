@@ -6,11 +6,11 @@
 - **Live Deployment:** [https://csarch2-machine8-cache-sim.vercel.app/](https://csarch2-machine8-cache-sim.vercel.app/)
 - **Video Walkthrough (YouTube):** [<https://youtu.be/qpplZM6kkuM>](<https://youtu.be/qpplZM6kkuM>)
 - **Group Members:**
-- QUIJANO, Andrei Gabriel,
-- CALVARA, John Michael,
-- ENRIQUEZ, Aaron Mikael,
-- GO, Miguel Joaquin,
-- TANEGA, Christian Joseph
+ QUIJANO, Andrei Gabriel,
+ CALVARA, John Michael,
+ ENRIQUEZ, Aaron Mikael,
+ GO, Miguel Joaquin,
+ TANEGA, Christian Joseph
 
 ---
 
@@ -73,3 +73,114 @@ For every simulation run, the interface outputs:
 │       ├── dm.test.mjs               # Unit tests for Direct Mapped cache logic
 │       └── logic.test.mjs            # Unit tests for workloads, policies & comparison metrics
 └── screenshots/                      # Output captures across all 6 test configurations
+```
+
+# Machine 8 Simulation Results
+
+Each run starts with an empty cache and compares Direct Mapped (DM) with Fully Associative + Most Recently Used replacement (FA + MRU) on the same input. Settings: **4 cache blocks**, **2 words per block**, **1,024 main-memory blocks**, **1 ns cache latency**, and **10 ns memory latency**.
+
+At these settings the simulator charges 1 ns for a hit, 11 ns for a load-through miss, and 22 ns for a non-load-through miss. Average access time is total access time divided by the number of accesses. The table keeps the unrounded averages; the UI displays up to two decimal places.
+
+## Screenshots
+
+Each capture shows the input settings, all seven statistics for both algorithms, the final cache contents, and the top of the scrollable access trace.
+
+| Workload | Load-through | Non-load-through |
+| --- | --- | --- |
+| Sequential | [PNG](sequential-load-through.png) | [PNG](sequential-non-load-through.png) |
+| Mid-repeat | [PNG](mid-repeat-load-through.png) | [PNG](mid-repeat-non-load-through.png) |
+| Random (64 accesses) | [PNG](random-load-through.png) | [PNG](random-non-load-through.png) |
+
+## Final statistics
+
+| Workload | Read policy | Cache | Accesses | Hits | Misses | Hit rate | Miss rate | Avg. time (ns) | Total time (ns) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sequential | Load-through | DM | 16 | 0 | 16 | 0% | 100% | 11 | 176 |
+| Sequential | Load-through | FA + MRU | 16 | 4 | 12 | 25% | 75% | 8.5 | 136 |
+| Sequential | Non-load-through | DM | 16 | 0 | 16 | 0% | 100% | 22 | 352 |
+| Sequential | Non-load-through | FA + MRU | 16 | 4 | 12 | 25% | 75% | 16.75 | 268 |
+| Mid-repeat | Load-through | DM | 40 | 4 | 36 | 10% | 90% | 10 | 400 |
+| Mid-repeat | Load-through | FA + MRU | 40 | 17 | 23 | 42.5% | 57.5% | 6.75 | 270 |
+| Mid-repeat | Non-load-through | DM | 40 | 4 | 36 | 10% | 90% | 19.9 | 796 |
+| Mid-repeat | Non-load-through | FA + MRU | 40 | 17 | 23 | 42.5% | 57.5% | 13.075 | 523 |
+| Random | Load-through | DM | 64 | 0 | 64 | 0% | 100% | 11 | 704 |
+| Random | Load-through | FA + MRU | 64 | 0 | 64 | 0% | 100% | 11 | 704 |
+| Random | Non-load-through | DM | 64 | 0 | 64 | 0% | 100% | 22 | 1408 |
+| Random | Non-load-through | FA + MRU | 64 | 0 | 64 | 0% | 100% | 22 | 1408 |
+
+## Random input used in both captures
+
+Both policies replay the same fixed sample, which includes the two address bounds (`0` and `1023`). A normal Random run in the UI draws a new sample and may produce different statistics.
+
+```text
+315, 60, 502, 528, 696, 971, 87, 131, 634, 214, 753, 438, 341, 994, 253, 760
+42, 126, 637, 715, 384, 681, 402, 525, 748, 0, 879, 533, 282, 344, 50, 737
+597, 572, 517, 341, 77, 248, 193, 686, 755, 682, 121, 799, 829, 1023, 551, 708
+409, 24, 734, 232, 237, 53, 712, 692, 998, 943, 572, 859, 878, 212, 68, 198
+```
+
+## Analysis of Cache Operations & Test Cases
+
+### 1. Architectural Comparison: Direct Mapped vs. Fully Associative (MRU)
+
+* **Direct Mapped (`slot = block % n`):**  
+  Maps each main-memory block to a single predetermined cache index. While lookup requires minimal hardware overhead without associative tag searches, any access pattern where multiple active blocks share the same `block % n` remainder causes immediate **conflict misses (thrashing)**—evicting useful data even when other cache slots are free.
+* **Fully Associative + Most Recently Used (`FA + MRU`):**  
+  Allows any main-memory block to be placed into any available cache slot. Once all $n$ slots are occupied, a miss evicts the **Most Recently Used** slot (the line with the highest access timestamp). Although MRU is generally suboptimal for standard temporal locality, it excels on **cyclic sequential sweeps larger than the cache capacity**: by repeatedly sacrificing the most recently touched slot during an overflow pass, MRU preserves the earliest blocks of the loop so they remain cached when the sequence wraps back to the beginning.
+
+---
+
+### 2. Test Case 1: Sequential Sequence (`0..2n-1` Repeated Twice)
+
+* **Workload Pattern ($n = 4$, 16 total accesses):**  
+  `0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7`
+* **Direct Mapped Behavior (`0.0%` Hit Rate | 0 Hits, 16 Misses):**
+  * **Steps 1–4:** Compulsory misses populate indices `0–3` with blocks `0, 1, 2, 3`.
+  * **Steps 5–8:** Accessing blocks `4, 5, 6, 7` maps via `block % 4` to indices `0, 1, 2, 3`, evicting every block just loaded.
+  * **Steps 9–16:** When the sequence repeats (`0..7`), every block has already been overwritten by the preceding half of the loop, resulting in **0 hits** across all 16 accesses (`176 ns` Load-through / `352 ns` Non-load-through) and ending with blocks `[4, 5, 6, 7]`.
+* **Fully Associative + MRU Behavior (`25.0%` Hit Rate | 4 Hits, 12 Misses):**
+  * **Steps 1–4:** Compulsory misses fill slots `0–3` with `[0, 1, 2, 3]`, leaving slot `3` (block `3`) as the MRU entry.
+  * **Steps 5–8:** On step 5 (block `4`), MRU evicts slot `3` (`[0, 1, 2, 4]`). Subsequent misses on blocks `5, 6, 7` repeatedly target slot `3` (`[0, 1, 2, 7]`), leaving blocks `0` and `1` untouched in slots `0` and `1`.
+  * **Steps 9–16:** When the sequence wraps around to blocks `0` and `1` (steps 9–10), both register **hits**. Later misses on `2, 3, 4, 5` churn slots `1` and `3`, preserving blocks `6` and `7` in slots `2` and `3` to score **2 additional hits** on steps 15–16 (final state: `[0, 1, 6, 7]`).
+* **Comparative Takeaway:**  
+  Full associativity paired with MRU breaks the modulo thrashing seen in Direct Mapped, increasing the hit rate from **0% to 25%** and reducing total memory access time by **22.7%** under Load-through (`136 ns` vs. `176 ns`) and **23.9%** under Non-load-through (`268 ns` vs. `352 ns`).
+
+---
+
+### 3. Test Case 2: Mid-Repeat Sequence
+
+* **Workload Pattern ($n = 4$, 40 total accesses):**  
+  `0..3` (4), `0..7` (8), `0..7` (8), `3..0` (4), `7..0` (8), `7..0` (8)
+* **Direct Mapped Behavior (`10.0%` Hit Rate | 4 Hits, 36 Misses):**
+  * **Steps 1–8:** Direct Mapped fills slots `0–3` on steps 1–4 and immediately scores **4 hits** on steps 5–8 when `0..3` repeats before any conflict occurs.
+  * **Steps 9–40:** Once block `4` is requested on step 9, every ascending sweep (`0..7`) and descending sweep (`7..0`) wraps across the 4 modulo indices and overwrites all cached blocks before they are accessed again. Direct Mapped records **0 hits** across the remaining 32 accesses (`400 ns` Load-through / `796 ns` Non-load-through), finishing with `[0, 1, 2, 3]`.
+* **Fully Associative + MRU Behavior (`42.5%` Hit Rate | 17 Hits, 23 Misses):**
+  * Like Direct Mapped, FA + MRU captures the **4 hits** during the initial `0..3` repeat.
+  * Unlike Direct Mapped, MRU retains earlier blocks in the cache across both the `0..7` wrap-arounds and the mid-sequence direction reversals (`0..7` $\rightarrow$ `3..0` $\rightarrow$ `7..0`). Because the reverse sweep immediately re-references blocks that were protected from MRU eviction during the forward overflow, FA + MRU accumulates **17 hits** total, ending with `[4, 0, 3, 1]`.
+* **Comparative Takeaway:**  
+  Mid-repeat highlights the largest performance gap between the two organizations: FA + MRU more than quadruples the hit rate (**42.5% vs. 10.0%**), cutting average memory access time from `10.00 ns` to `6.75 ns` under Load-through (`270 ns` vs. `400 ns`, a **32.5% speedup**) and from `19.90 ns` to `13.075 ns` under Non-load-through (`523 ns` vs. `796 ns`, a **34.3% speedup**).
+
+---
+
+### 4. Test Case 3: Random Sequence (64 Accesses in `0..1023`)
+
+* **Workload Pattern ($n = 4$, 64 total accesses):**  
+  Uniformly sampled block indices across the 1,024-block main memory space (`0` to `1023`), including both boundary addresses (`0` and `1023`).
+* **Direct Mapped & FA + MRU Behavior (`0.0%` Hit Rate | 0 Hits, 64 Misses):**
+  * Because the main-memory address space (`1,024` blocks) is $256\times$ larger than the cache capacity (`4` blocks), the random trace exhibits virtually zero short-term temporal locality. Even when duplicate block numbers appear in the 64-access sample (such as `341` at steps 13 and 36, or `572` at steps 34 and 59), they occur 23 to 25 accesses apart—well beyond a 4-slot retention window.
+  * Consequently, both Direct Mapped and FA + MRU experience **100% misses (0 hits, 64 misses)**, yielding identical total access times of **`704 ns`** under Load-through (`11 ns` average) and **`1,408 ns`** under Non-load-through (`22 ns` average).
+* **Comparative Takeaway:**  
+  When workloads lack spatial or temporal locality relative to cache size, associative placement and replacement policies provide no hit-rate advantage over direct mapping; performance is bounded purely by compulsory/capacity misses and the underlying read policy latency.
+
+---
+
+### 5. Effect of Read Policy (Load-Through vs. Non-Load-Through)
+
+* **Cache State Invariance:**  
+  Toggling between **Load-through** and **Non-load-through** affects only the time penalty charged on a cache miss; block placement, eviction choices, hit/miss counts, and final cache snapshots remain completely unchanged.
+* **Latency Penalty Scaling:**
+  * **Load-through Miss Cost:** $C + M = 1\text{ ns} + 10\text{ ns} = 11\text{ ns}$ (the requested word is forwarded directly to the CPU while the block loads into cache).
+  * **Non-load-through Miss Cost:** $2C + (W \times M) = 2(1\text{ ns}) + (2 \times 10\text{ ns}) = 22\text{ ns}$ (all $W = 2$ words of the block are transferred into cache first before serving the CPU).
+* Because Non-load-through doubles the miss penalty at $W = 2$ words, total access time increases by **$95\%$ to $100\%$** across these miss-heavy benchmarks, demonstrating the significant latency advantage of **Load-through** architectures whenever conflict or capacity misses occur frequently.
+
+
