@@ -113,6 +113,15 @@ Each capture shows the input settings, all seven statistics for both algorithms,
 | Random | Non-load-through | DM | 64 | 0 | 64 | 0% | 100% | 22 | 1408 |
 | Random | Non-load-through | FA + MRU | 64 | 0 | 64 | 0% | 100% | 22 | 1408 |
 
+### Scaled Parameter Configurations (`16` Cache Blocks, `4` Words/Block)
+
+| Workload & Latencies | Read policy | Cache | Accesses | Hits | Misses | Hit rate | Miss rate | Avg. time (ns) | Total time (ns) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sequential (`C=1, M=10`) | Non-load-through | DM | 64 | 0 | 64 | 0% | 100% | 42 | 2688 |
+| Sequential (`C=1, M=10`) | Non-load-through | FA + MRU | 64 | 16 | 48 | 25% | 75% | 31.75 | 2032 |
+| Mid-repeat (`C=2, M=20`) | Load-through | DM | 160 | 16 | 144 | 10% | 90% | 20 | 3200 |
+| Mid-repeat (`C=2, M=20`) | Load-through | FA + MRU | 160 | 77 | 83 | 48.125% *(UI: 48.1%)* | 51.875% *(UI: 51.9%)* | 12.375 *(UI: 12.38)* | 1980 |
+
 ## Random input used in both captures
 
 Both policies replay the same fixed sample, which includes the two address bounds (`0` and `1023`). A normal Random run in the UI draws a new sample and may produce different statistics.
@@ -188,4 +197,19 @@ Both policies replay the same fixed sample, which includes the two address bound
   * **Non-load-through Miss Cost:** $2C + (W \times M) = 2(1\text{ ns}) + (2 \times 10\text{ ns}) = 22\text{ ns}$ (all $W = 2$ words of the block are transferred into cache first before serving the CPU).
 * Because Non-load-through doubles the miss penalty at $W = 2$ words, total access time increases by **$95\%$ to $100\%$** across these miss-heavy benchmarks, demonstrating the significant latency advantage of **Load-through** architectures whenever conflict or capacity misses occur frequently.
 
+---
+
+### 6. Scaled Parameter Configurations (16 Cache Blocks, 4 Words/Block)
+
+To verify scalability across larger cache geometries, larger block transfer sizes, and custom access latencies, two additional configurations were evaluated using **$n = 16$ cache blocks** and **$W = 4$ words/block**:
+
+* **Scaled Sequential (`n = 16`, `W = 4`, `Non-load-through`, `C = 1 ns`, `M = 10 ns`):**
+  * **Pattern & Penalty:** Generates $4n = 64$ accesses (`0..31` repeated twice). With $W = 4$ words under Non-load-through, each miss costs $2(1\text{ ns}) + (4 \times 10\text{ ns}) = 42\text{ ns}$.
+  * **Direct Mapped (`0.0%` Hit Rate | 0 Hits, 64 Misses):** Just as in the 4-block baseline, `block % 16` causes blocks `16..31` to overwrite `0..15` on every pass, resulting in **0 hits**, **`42 ns`** average access time, and **`2,688 ns`** total (ending with blocks `16..31`).
+  * **FA + MRU (`25.0%` Hit Rate | 16 Hits, 48 Misses):** MRU repeatedly sacrifices the highest-indexed overflow slot (`Slot 15` during pass 1 and `Slot 14` during pass 2), preserving blocks `0..13` plus `30` and `31` in cache. This yields **16 hits** (`25.0%`), lowering average access time to **`31.75 ns`** and total time to **`2,032 ns`** (a **24.4%** latency reduction).
+
+* **Scaled Mid-Repeat (`n = 16`, `W = 4`, `Load-through`, `C = 2 ns`, `M = 20 ns`):**
+  * **Pattern & Penalty:** Generates $10n = 160$ accesses (`0..15`, `0..31` twice, then `15..0`, `31..0` twice). Under Load-through with doubled latencies ($C = 2\text{ ns}, M = 20\text{ ns}$), a hit costs **`2 ns`** and a miss costs $2\text{ ns} + 20\text{ ns} = 22\text{ ns}$.
+  * **Direct Mapped (`10.0%` Hit Rate | 16 Hits, 144 Misses):** Direct Mapped scores **16 hits** during the initial `0..15` repeat and **0 hits** afterward as every `0..31` and `31..0` sweep thrashes its 16 modulo indices, resulting in **`20 ns`** average access time and **`3,200 ns`** total.
+  * **FA + MRU (`48.1%` Hit Rate | 77 Hits, 83 Misses):** Scaling cache capacity from 4 to 16 blocks improves FA + MRU's hit rate even further (from `42.5%` to **`48.1%`**), as a larger pool of protected blocks survives the forward-to-reverse sweep transitions. Average access time drops to **`12.38 ns`** and total time falls to **`1,980 ns`** (a **38.1%** speedup over Direct Mapped).
 
