@@ -4,12 +4,12 @@
 **Course:** CSARCH2 (Term 1, AY 2026–2027)
 
 - **Live Deployment:** [https://csarch2-machine8-cache-sim.vercel.app/](https://csarch2-machine8-cache-sim.vercel.app/)
-- **Video Walkthrough (YouTube):** [<https://youtu.be/qpplZM6kkuM>](<https://youtu.be/qpplZM6kkuM>)
+- **Video Walkthrough (YouTube):** [<https://youtu.be/xjjoE_Ytl0Y>](<https://youtu.be/xjjoE_Ytl0Y>)
 - **Group Members:**
- QUIJANO, Andrei Gabriel,
- CALVARA, John Michael,
- ENRIQUEZ, Aaron Mikael,
- GO, Miguel Joaquin,
+ QUIJANO, Andrei Gabriel |
+ CALVARA, John Michael |
+ ENRIQUEZ, Aaron Mikael |
+ GO, Miguel Joaquin |
  TANEGA, Christian Joseph
 
 ---
@@ -85,11 +85,16 @@ At these settings the simulator charges 1 ns for a hit, 11 ns for a load-through
 
 Each capture shows the input settings, all seven statistics for both algorithms, the final cache contents, and the top of the scrollable access trace.
 
-| Workload | Load-through | Non-load-through |
+| Workload | Load-Through | Non-Load-Through |
 | --- | --- | --- |
-| Sequential | [PNG](results/sequential-load-through.png) | [PNG](results/sequential-non-load-through.png) |
-| Mid-repeat | [PNG](results/mid-repeat-load-through.png) | [PNG](results/mid-repeat-non-load-through.png) |
-| Random (64 accesses) | [PNG](results/random-load-through.png) | [PNG](results/random-non-load-through.png) |
+| Sequential | ![Sequential Load-Through](./results/sequential-load-through.png) | ![Sequential Non-Load-Through](./results/sequential-non-load-through.png) |
+| Mid-repeat | ![Mid-Repeat Load-Through](./results/mid-repeat-load-through.png) | ![Mid-Repeat Non-Load-Through](./results/mid-repeat-non-load-through.png) |
+| Random (64 accesses) | ![Random Load-Through](./results/random-load-through.png) | ![Random Non-Load-Through](./results/random-non-load-through.png) |
+
+| Workload | 16 Blocks, 4 Block Size |
+| --- | --- |
+| Sequential (Non-Load-Through)| ![Sequential Load-Through](./results/sequential-non-load-through-16-4.png) | 
+| Mid-repeat (Load-Through) (CL2, ML20) | ![Mid-Repeat Load-Through](./results/mid-repeat-16-4-2-20.png) | 
 
 ## Final statistics
 
