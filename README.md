@@ -93,8 +93,8 @@ Each capture shows the input settings, all seven statistics for both algorithms,
 
 | Workload | 16 Blocks, 4 Block Size |
 | --- | --- |
-| Sequential (Non-Load-Through)| ![Sequential Load-Through](./results/sequential-non-load-through-16-4.png) | 
-| Mid-repeat (Load-Through) (CL2, ML20) | ![Mid-Repeat Load-Through](./results/mid-repeat-16-4-2-20.png) | 
+| Sequential (Non-Load-Through)| ![Sequential Non-Load-Through, 16 Blocks-4 Block Size](./results/sequential-non-load-through-16-4.png) | 
+| Mid-repeat (Load-Through) (CL2, ML20) | ![Mid-Repeat Load-Through, 16 Blocks-4 Block Size, CL2, ML20](./results/mid-repeat-16-4-2-20.png) | 
 
 ## Final statistics
 
