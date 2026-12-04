@@ -87,9 +87,9 @@ Each capture shows the input settings, all seven statistics for both algorithms,
 
 | Workload | Load-through | Non-load-through |
 | --- | --- | --- |
-| Sequential | [PNG](sequential-load-through.png) | [PNG](sequential-non-load-through.png) |
-| Mid-repeat | [PNG](mid-repeat-load-through.png) | [PNG](mid-repeat-non-load-through.png) |
-| Random (64 accesses) | [PNG](random-load-through.png) | [PNG](random-non-load-through.png) |
+| Sequential | [PNG](results/sequential-load-through.png) | [PNG](results/sequential-non-load-through.png) |
+| Mid-repeat | [PNG](results/mid-repeat-load-through.png) | [PNG](results/mid-repeat-non-load-through.png) |
+| Random (64 accesses) | [PNG](results/random-load-through.png) | [PNG](results/random-non-load-through.png) |
 
 ## Final statistics
 
