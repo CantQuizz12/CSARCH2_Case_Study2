@@ -5,7 +5,7 @@
 
 - **Live Deployment:** https://csarch2-machine8-cache-sim.vercel.app/?fbclid=IwY2xjawV_e8pleHRuA2FlbQIxMQBwZG9mA3NydGMGYXBwX2lkATAAAR-LqZV-OoHgxgH2RmIw-PhP3NWAY-FGj-ULvxWzRgN4Mt2K3u_Y2-2vLweMKw_aem_dKG8GNAYMeCRLSo6o5Rz7A
 - **Video Walkthrough (YouTube):** [<INSERT_YOUTUBE_URL>](<INSERT_YOUTUBE_URL>)
-- **Group Members:** QUIJANO, Andrei Gabriel, CALVARA, John Michael, ENRIQUEZ, Aaron Mikael, GO, Migeul Joaquin, TANEGA, Christian Joseph
+- **Group Members:** QUIJANO, Andrei Gabriel, CALVARA, John Michael, ENRIQUEZ, Aaron Mikael, GO, Miguel Joaquin, TANEGA, Christian Joseph
 
 ---
 
